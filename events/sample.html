@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <button id="myButton">Click Me!</button>
+</body>
+<script>
+// Step 1: Find the element
+const button = document.getElementById('myButton');
+// Step 2 & 3: Add the event listener and the reaction function
+button.addEventListener('click', function(e){
+    //passing e in callback function use e.clientX and etc and get secret msgs 
+    alert(`The button was clicked! Opening the door...`);
+    console.log("asix of mouse?", e.clientX);
+});
+</script>
+</html>
