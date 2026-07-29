@@ -1,7 +1,7 @@
 // 1. Selecting elements to manipulate
 const currcolor = document.getElementById('status');
 const changecolor = document.getElementById('color');
-
+const move_change = document.getElementById('colorchanging')
 // 2. Create an array (a list) of colors
 const colors_ = ['#FF6B6B', '#4ECDC4', '#FFE66D', '#1A535C', '#F7FFF7'];
 
@@ -23,6 +23,17 @@ changecolor.addEventListener('click', function() {
     currentIndex++;
 
     // If we reach the end of our list, go back to the start (0)
+    if (currentIndex === colors_.length) {
+        currentIndex = 0;
+    }
+});
+
+//change color by movemtnb of mouse
+document.addEventListener('mousemove',function(){
+    const nextColor = colors_[currentIndex];
+    document.body.style.backgroundColor= nextColor;
+    currcolor.innerText = "Current Color: " + nextColor;
+    currentIndex++;
     if (currentIndex === colors_.length) {
         currentIndex = 0;
     }

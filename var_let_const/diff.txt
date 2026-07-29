@@ -1,0 +1,109 @@
+#Table:-    
+        Scope	Redeclare	Reassign	Hoisted	 NOTE
+var	     No	    Yes	        Yes	         Yes	 Undefined
+let	    Yes	    No	        Yes 	     Yes	 Not initialized
+const	Yes	    No	        No	         Yes	 Not initialized
+
+
+#Scope Rules:-
+var is function-scoped:
+If you declare a var variable inside a loop or an if block, it "leaks out" and is accessible anywhere outside the block.
+let and const are block-scoped:
+They are confined strictly to the nearest pair of curly braces {} (such as loops, functions, or conditional blocks).
+As a rule of thumb, you should use const by default, and only use let when you have to reassign the variable after initialization.
+You should avoid using var.
+
+#diff:-
+let and const have block scope.
+let and const can not be redeclared.
+let and const must be declared before use.
+let and const does not bind to this.
+let and const are not hoisted.
+
+
+#Gemini:-
+You have an excellent grasp of the basic mechanics. Your code correctly demonstrates that `var` allows re-declaration, `let` allows updates but no re-declaration, and `const` locks the assignment.
+
+However, to answer your question: **Is this sufficient for an interview? Not quite.**
+
+In an interview, knowing *what* happens is expected. Explaining *why* it happens is what gets you hired. Furthermore, there is a trap in your second code snippet that an interviewer would catch immediately.
+
+Here is the world-class teacher breakdown of what is actually happening under the hood.
+
+## The Trap in Your Code (The Temporal Dead Zone)
+
+Let's look at your second snippet:
+
+```javascript
+console.log(da);
+const da = function d(){
+    console.log("hello");
+}
+da();
+
+```
+
+You might expect the first line to log `undefined`, but if you run this, **it will crash your program** with a `ReferenceError: Cannot access 'da' before initialization`.
+
+Why? Because `let` and `const` are hoisted, but they are placed in a restricted state called the **Temporal Dead Zone (TDZ)** until the code execution actually reaches the line where they are defined. You cannot access them while they are in the TDZ.
+
+## The Two Rules You Must Know for Interviews
+
+To truly understand `var`, `let`, `const`, and hoisting, you must understand two invisible forces in JavaScript: **Scope** and the **Execution Context**.
+
+### 1. Scope (Where does the variable live?)
+
+Scope defines where a variable is accessible.
+
+* **`var` is Function-Scoped (or Global-Scoped):** If you declare a `var` inside a function, it belongs to that whole function. If you declare it inside a simple `if` block or `for` loop, it "leaks" out into the surrounding function.
+* **`let` and `const` are Block-Scoped:** They are trapped inside the nearest set of curly braces `{}`.
+
+```javascript
+if (true) {
+    var a = "I can escape!";
+    let b = "I am trapped";
+}
+console.log(a); // "I can escape!" (var ignores the block)
+console.log(b); // ReferenceError: b is not defined
+
+```
+
+### 2. Hoisting (How does JS read your code?)
+
+JavaScript does not run your code top-to-bottom instantly. It does it in two phases:
+
+1. **Memory Creation Phase:** JS scans the code and allocates memory for variables and functions *before* executing a single line. This is hoisting.
+2. **Execution Phase:** JS runs the code line by line, assigning actual values.
+
+Here is how different things are hoisted:
+
+* **Function Declarations:** Fully hoisted. The entire function is placed in memory, which is why you can call it before you write it.
+```javascript
+sayHi(); // Works perfectly! Outputs "Hi"
+function sayHi() { console.log("Hi"); }
+
+```
+
+
+* **`var` Variables:** Partially hoisted. JS allocates memory for it, but assigns it a placeholder value of `undefined`.
+```javascript
+console.log(name); // Outputs: undefined (No error!)
+var name = "Mridul"; 
+
+```
+
+
+* **`let` and `const` Variables:** Hoisted, but placed in the TDZ. They have no placeholder value. Attempting to touch them causes a fatal crash.
+* **Function Expressions:** When you assign a function to a variable (like your `const da = function()`), it follows the rules of the *variable*, not the function. It will be `undefined` (if using `var`) or in the TDZ (if using `let/const`).
+
+---
+
+## The Ultimate Interview Cheat Sheet
+
+| Keyword | Scope | Hoisted? | Re-declare? | Re-assign? |
+| --- | --- | --- | --- | --- |
+| **`var`** | Function / Global | Yes (as `undefined`) | Yes | Yes |
+| **`let`** | Block `{}` | Yes (in TDZ) | No | Yes |
+| **`const`** | Block `{}` | Yes (in TDZ) | No | No |
+
+> **World-Class Tip:** Stop using `var`. Modern JavaScript uses `const` by default for everything, and `let` only when you know a value mathematically or logically must change (like a counter in a loop).
